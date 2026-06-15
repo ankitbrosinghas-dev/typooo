@@ -1,0 +1,22 @@
+{
+  "name": "Typooo — Become Faster. Become Limitless.",
+  "short_name": "Typooo",
+  "description": "The most immersive typing test experience ever built.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050510",
+  "theme_color": "#050510",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
