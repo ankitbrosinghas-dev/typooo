@@ -1,20 +1,20 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "./seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://typooo.vercel.app";
   const now = new Date();
 
   return [
     {
-      url: baseUrl,
+      url: SITE_URL,
       lastModified: now,
-      changeFrequency: "monthly",
+      changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${baseUrl}/test`,
+      url: `${SITE_URL}/test`,
       lastModified: now,
-      changeFrequency: "monthly",
+      changeFrequency: "weekly",
       priority: 0.9,
     },
   ];

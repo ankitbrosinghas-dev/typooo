@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Orbitron, Outfit } from "next/font/google";
 import "./globals.css";
+import {
+  DEFAULT_OG_IMAGE,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "./seo";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,20 +45,13 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://typooo.vercel.app";
-const SITE_NAME = "Typooo";
-const SITE_TITLE = "Typooo - Free Typing Speed Test, WPM Trainer, and Typing Game";
-const SITE_DESCRIPTION =
-  "Improve your typing speed with Typooo, a free immersive typing test with WPM tracking, accuracy analytics, code practice, game modes, and visual themes.";
-const SOCIAL_IMAGE = "/scroll-bg-poster.jpg";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: SITE_TITLE,
+    default: HOME_TITLE,
     template: "%s | Typooo",
   },
-  description: SITE_DESCRIPTION,
+  description: HOME_DESCRIPTION,
   generator: "Next.js",
   referrer: "origin-when-cross-origin",
   keywords: [
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     "keybr alternative",
     "online typing test",
   ],
-  authors: [{ name: SITE_NAME, url: APP_URL }],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   category: "productivity",
@@ -91,15 +91,15 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: "website",
-    url: APP_URL,
+    url: SITE_URL,
     siteName: SITE_NAME,
     locale: "en_US",
     images: [
       {
-        url: SOCIAL_IMAGE,
+        url: DEFAULT_OG_IMAGE,
         width: 1920,
         height: 1080,
         alt: "Typooo immersive typing speed test interface",
@@ -110,11 +110,11 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [
       {
-        url: SOCIAL_IMAGE,
+        url: DEFAULT_OG_IMAGE,
         alt: "Typooo immersive typing speed test interface",
       },
     ],
@@ -134,7 +134,7 @@ export const metadata: Metadata = {
     },
   },
 
-  manifest: "/manifest.json",
+  manifest: "/site.webmanifest",
 
   appleWebApp: {
     capable: true,
@@ -145,7 +145,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: [{ url: "/bg-hero.png", sizes: "1024x1024", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 
   alternates: {
@@ -158,7 +158,7 @@ export const metadata: Metadata = {
 
   appLinks: {
     web: {
-      url: APP_URL,
+      url: SITE_URL,
       should_fallback: true,
     },
   },
@@ -170,29 +170,29 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": `${APP_URL}/#organization`,
+      "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
-      url: APP_URL,
-      logo: `${APP_URL}/bg-hero.png`,
+      url: SITE_URL,
+      logo: `${SITE_URL}/apple-touch-icon.png`,
     },
     {
       "@type": "WebSite",
-      "@id": `${APP_URL}/#website`,
+      "@id": `${SITE_URL}/#website`,
       name: SITE_NAME,
-      url: APP_URL,
-      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      description: HOME_DESCRIPTION,
       publisher: {
-        "@id": `${APP_URL}/#organization`,
+        "@id": `${SITE_URL}/#organization`,
       },
       inLanguage: "en-US",
     },
     {
       "@type": "WebApplication",
-      "@id": `${APP_URL}/#webapp`,
+      "@id": `${SITE_URL}/#webapp`,
       name: SITE_NAME,
-      url: APP_URL,
-      description: SITE_DESCRIPTION,
-      image: `${APP_URL}${SOCIAL_IMAGE}`,
+      url: SITE_URL,
+      description: HOME_DESCRIPTION,
+      image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
       applicationCategory: ["GameApplication", "EducationalApplication"],
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript. Works in modern web browsers.",
@@ -210,7 +210,7 @@ const jsonLd = {
         "Visual themes, ambient soundscapes, and keyboard sound effects",
       ],
       publisher: {
-        "@id": `${APP_URL}/#organization`,
+        "@id": `${SITE_URL}/#organization`,
       },
     },
   ],
