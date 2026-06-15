@@ -8,11 +8,8 @@
 
 ## 🚀 Deploid in Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/typooo)
 
-1. Push this repo to GitHub
-2. Go to [vercel.com](https://vercel.com) → **New Project** → Import repo
-3. Add environment variable:
+Add environment variable:
    ```
    NEXT_PUBLIC_APP_URL = https://typooo-seven.vercel.app/
    ```
