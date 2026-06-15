@@ -1,7 +1,7 @@
 {
-  "name": "Typooo — Become Faster. Become Limitless.",
+  "name": "Typooo - Free Typing Speed Test, WPM Trainer, and Typing Game",
   "short_name": "Typooo",
-  "description": "The most immersive typing test experience ever built.",
+  "description": "Improve your typing speed with WPM tracking, accuracy analytics, code practice, game modes, and visual themes.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050510",
@@ -9,14 +9,15 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
+      "src": "/bg-hero.png",
+      "sizes": "1024x1024",
       "type": "image/png"
     },
     {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "/bg-hero.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

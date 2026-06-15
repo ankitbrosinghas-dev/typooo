@@ -39,60 +39,85 @@ export const viewport: Viewport = {
 };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://typooo.vercel.app";
+const SITE_NAME = "Typooo";
+const SITE_TITLE = "Typooo - Free Typing Speed Test, WPM Trainer, and Typing Game";
+const SITE_DESCRIPTION =
+  "Improve your typing speed with Typooo, a free immersive typing test with WPM tracking, accuracy analytics, code practice, game modes, and visual themes.";
+const SOCIAL_IMAGE = "/scroll-bg-poster.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "Typooo — Become Faster. Become Limitless.",
+    default: SITE_TITLE,
     template: "%s | Typooo",
   },
-  description:
-    "The most immersive typing test ever built. 7 game modes, real-time WPM analytics, stunning visual themes, and a full page-mode analysis. Level up your typing speed.",
+  description: SITE_DESCRIPTION,
+  generator: "Next.js",
+  referrer: "origin-when-cross-origin",
   keywords: [
+    "Typooo",
     "typing test",
+    "typing speed test",
     "typing speed",
+    "free typing test",
     "WPM test",
+    "WPM trainer",
     "words per minute",
     "typing game",
+    "typing games online",
     "keyboard speed test",
     "typing practice",
+    "typing practice online",
+    "accuracy typing test",
     "coding typing test",
+    "code typing practice",
     "monkeytype alternative",
     "typing trainer",
     "keybr alternative",
-    "typing speed test online",
+    "online typing test",
   ],
-  authors: [{ name: "Typooo" }],
-  creator: "Typooo",
-  publisher: "Typooo",
+  authors: [{ name: SITE_NAME, url: APP_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   category: "productivity",
-  applicationName: "Typooo",
+  applicationName: SITE_NAME,
+  formatDetection: {
+    telephone: false,
+    address: false,
+    email: false,
+  },
+  verification: {
+    google: "kVwJmr2VgiyPNAcY02e3UPy28lZQOg0T5XA1IF9N_l0",
+  },
 
   openGraph: {
-    title: "Typooo — Become Faster. Become Limitless.",
-    description:
-      "7 game modes. Real-time analytics. Stunning visual themes. The most immersive typing experience ever built.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: "website",
     url: APP_URL,
-    siteName: "Typooo",
+    siteName: SITE_NAME,
     locale: "en_US",
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Typooo — Immersive Typing Test",
-        type: "image/png",
+        url: SOCIAL_IMAGE,
+        width: 1920,
+        height: 1080,
+        alt: "Typooo immersive typing speed test interface",
+        type: "image/jpeg",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Typooo — Become Faster. Become Limitless.",
-    description:
-      "7 game modes. Real-time analytics. Stunning visual themes. The most immersive typing experience ever built.",
-    images: ["/og-image.png"],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: SOCIAL_IMAGE,
+        alt: "Typooo immersive typing speed test interface",
+      },
+    ],
     creator: "@typooo",
     site: "@typooo",
   },
@@ -111,44 +136,87 @@ export const metadata: Metadata = {
 
   manifest: "/manifest.json",
 
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "black-translucent",
+  },
+
   icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/icon-192.png", sizes: "192x192" }],
-    shortcut: "/icons/icon-192.png",
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/bg-hero.png", sizes: "1024x1024", type: "image/png" }],
   },
 
   alternates: {
-    canonical: APP_URL,
+    canonical: "/",
+    languages: {
+      "en-US": "/",
+      "x-default": "/",
+    },
+  },
+
+  appLinks: {
+    web: {
+      url: APP_URL,
+      should_fallback: true,
+    },
   },
 };
 
 // JSON-LD structured data for SEO
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Typooo",
-  description:
-    "The most immersive typing test ever built. Train your speed with 7 game modes, real-time analytics, and stunning visual themes.",
-  url: APP_URL,
-  applicationCategory: "GameApplication",
-  operatingSystem: "Any",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  featureList: [
-    "7 game modes including Zen, Classic, Survival, Speed Run, Story, Code, and Page mode",
-    "Real-time WPM and accuracy analytics",
-    "Per-page performance breakdown",
-    "7 visual themes",
-    "Ambient soundscapes",
-    "Keyboard sound effects",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${APP_URL}/#organization`,
+      name: SITE_NAME,
+      url: APP_URL,
+      logo: `${APP_URL}/bg-hero.png`,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${APP_URL}/#website`,
+      name: SITE_NAME,
+      url: APP_URL,
+      description: SITE_DESCRIPTION,
+      publisher: {
+        "@id": `${APP_URL}/#organization`,
+      },
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${APP_URL}/#webapp`,
+      name: SITE_NAME,
+      url: APP_URL,
+      description: SITE_DESCRIPTION,
+      image: `${APP_URL}${SOCIAL_IMAGE}`,
+      applicationCategory: ["GameApplication", "EducationalApplication"],
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript. Works in modern web browsers.",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      featureList: [
+        "Typing speed tests with real-time WPM tracking",
+        "Accuracy analytics and per-page performance breakdowns",
+        "Zen, Classic, Survival, Speed Run, Story, Code, and Page modes",
+        "Code typing practice for common programming languages",
+        "Visual themes, ambient soundscapes, and keyboard sound effects",
+      ],
+      publisher: {
+        "@id": `${APP_URL}/#organization`,
+      },
+    },
   ],
 };
+
+const jsonLdMarkup = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 
 export default function RootLayout({
   children,
@@ -161,18 +229,13 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${orbitron.variable} ${outfit.variable} h-full antialiased`}
     >
       <head>
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Typooo" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="format-detection" content="telephone=no" />
         {/* Preconnect to Google Fonts CDN for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* JSON-LD structured data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdMarkup }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
