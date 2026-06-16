@@ -1,0 +1,18 @@
+.scroll-float {
+  overflow: hidden;
+}
+
+.scroll-float-text {
+  display: inline-block;
+  font-size: clamp(1.8rem, 6vw, 4.5rem);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.2;
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.char {
+  display: inline-block;
+}

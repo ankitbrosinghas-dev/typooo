@@ -6,6 +6,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useTypingEngine, type TypingEngineState } from '@/hooks/useTypingEngine';
 import { audioSynthesizer } from '@/utils/audioSynthesizer';
+import GlitchText from '@/components/GlitchText/GlitchText';
+import Strands from '@/components/Strands/Strands';
+import LightPillar from '@/components/LightPillar/LightPillar';
+import MagicRings from '@/components/MagicRings/MagicRings';
 
 // ===== Word Bank (inline for now, will be replaced by data module) =====
 const WORD_BANKS: Record<string, string[]> = {
@@ -127,7 +131,7 @@ const STORY_LEVELS: StoryLevel[] = [
   { level: 2, name: 'Firewalls Bypass', theme: 'neon', prompt: 'bypass quantum encryption firewall proxy routing packet injection decryption key override', targetWpm: 40, targetAccuracy: 92, desc: 'Bypass the active security firewall. Speed: 40 WPM, Acc: 92%' },
   { level: 3, name: 'Hydro-Node Access', theme: 'ocean', prompt: 'submersed cable pressure valve oceanic mainframe sonar array submarine data transmission depth buffer', targetWpm: 50, targetAccuracy: 94, desc: 'Access the oceanic sub-sea relay node. Speed: 50 WPM, Acc: 94%' },
   { level: 4, name: 'Bio-Link Uplink', theme: 'forest', prompt: 'biotech signal receiver woodland canopy bio luminescence organic transceiver network sap node root access', targetWpm: 60, targetAccuracy: 95, desc: 'Synchronize organic transceiver roots. Speed: 60 WPM, Acc: 95%' },
-  { level: 5, name: 'Quantum Nexus', theme: 'galaxy', prompt: 'quantum entanglement singularity event horizon parallel universe multiverse space time curvature wormhole portal', targetWpm: 70, targetAccuracy: 96, desc: 'Reach ultimate synchronization with the galaxy core. Speed: 70 WPM, Acc: 96%' }
+  { level: 5, name: 'Quantum Nexus', theme: 'galaxy', prompt: 'quantum entanglement singularity event horizon parallel universe multiverse space time curvature wormhole portal', targetWpm: 70, targetAccuracy: 96, desc: 'Reach ultimate synchronization with the galaxy core. Speed: 70 WPM, Acc: 96%' },
 ];
 
 function getWords(difficulty: string, count: number): string[] {
@@ -711,6 +715,7 @@ function VibeIcon({
   return <svg {...common}>{paths[name]}</svg>;
 }
 
+// ===== Bento Grid Settings Panel =====
 function SettingsPanel({
   mode,
   setMode,
@@ -772,11 +777,11 @@ function SettingsPanel({
     { id: 'page', label: 'Page', icon: 'page', desc: '1–3 pages. Full analysis.', color: '#818cf8', gradient: 'from-[#818cf8]/10 to-transparent' },
   ];
 
-  const difficulties: { id: Difficulty; label: string; color: string }[] = [
-    { id: 'easy', label: 'Easy', color: 'var(--green)' },
-    { id: 'medium', label: 'Medium', color: 'var(--yellow)' },
-    { id: 'hard', label: 'Hard', color: 'var(--orange)' },
-    { id: 'impossible', label: 'Impossible', color: 'var(--red)' },
+  const difficulties: { id: Difficulty; label: string; color: string; emoji: string }[] = [
+    { id: 'easy', label: 'Easy', color: 'var(--green)', emoji: '🌿' },
+    { id: 'medium', label: 'Medium', color: 'var(--yellow)', emoji: '⚡' },
+    { id: 'hard', label: 'Hard', color: 'var(--orange)', emoji: '🔥' },
+    { id: 'impossible', label: '∞', color: 'var(--red)', emoji: '💀' },
   ];
 
   const durations = [15, 30, 60, 120];
@@ -791,254 +796,406 @@ function SettingsPanel({
     { id: 'galaxy', label: 'Nebula Spiral', icon: '🌠', desc: 'Orbiting stardust', gradient: 'linear-gradient(135deg, #10051a, #a855f720)' },
   ];
 
-  const ambientOptions: { id: typeof ambientSound; label: string; desc: string; icon?: string }[] = [
-    { id: 'none', label: 'None', desc: 'Silence' },
-    { id: 'rain', label: 'Rainfall', desc: 'Synthesized raindrops' },
-    { id: 'cafe', label: 'Cyber Café', icon: '☕', desc: 'Ambient chatter' },
-    { id: 'lofi', label: 'Lofi Hum', desc: 'Vinyl static & chord' },
+  const ambientOptions: { id: typeof ambientSound; label: string; icon: string }[] = [
+    { id: 'none', label: 'Silence', icon: '🔇' },
+    { id: 'rain', label: 'Rainfall', icon: '🌧️' },
+    { id: 'cafe', label: 'Café', icon: '☕' },
+    { id: 'lofi', label: 'Lo-fi', icon: '🎵' },
   ];
 
   const codeLanguages: { id: 'js' | 'python' | 'html' | 'css'; label: string; icon: string }[] = [
-    { id: 'js', label: 'JavaScript / TypeScript', icon: '🟨' },
+    { id: 'js', label: 'JavaScript', icon: '🟨' },
     { id: 'python', label: 'Python', icon: '🟦' },
     { id: 'html', label: 'React / HTML', icon: '⚛️' },
-    { id: 'css', label: 'Vanilla CSS', icon: '🎨' },
+    { id: 'css', label: 'CSS', icon: '🎨' },
   ];
+
+  // Active mode meta
+  const activeMode = modes.find((m) => m.id === mode) || modes[1];
+
+  // Live config summary value
+  const challengeValue =
+    mode === 'classic' ? `${duration}s` :
+    mode === 'speedrun' ? `${wordCount} words` :
+    mode === 'story' ? `Level ${storyLevel}` :
+    mode === 'programming' ? codeLanguage.toUpperCase() :
+    mode === 'page' ? `${pageCount} page${pageCount > 1 ? 's' : ''}` :
+    difficulty;
+
+  const activeBg = bgOptions.find((b) => b.id === background) || bgOptions[0];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="relative max-w-6xl mx-auto space-y-8 rounded-3xl border border-white/[0.08] bg-[rgba(6,6,20,0.75)] p-6 sm:p-8 lg:p-10 shadow-[0_32px_100px_rgba(0,0,0,0.6)] backdrop-blur-3xl overflow-hidden"
+      className="w-full"
     >
-      {/* Background decoration — kept in its own absolute wrapper so [&>*] never interferes */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-grid opacity-[0.05]" />
-        <div className="absolute -top-40 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-[var(--cyan)]/8 blur-[100px]" />
-        <div className="absolute -bottom-32 right-0 h-64 w-96 rounded-full bg-[var(--purple)]/6 blur-[80px]" />
-      </div>
+      {/* ===== BENTO GRID ===== */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 w-full">
+        {/* ── CARD 1: Game Mode (full width) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.05 }}
+          className="relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden col-span-12"
+        >
+          {/* Subtle inner glow at top */}
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[500px] -translate-x-1/2 rounded-full blur-[80px]" style={{ background: activeMode.color, opacity: 0.04 }} />
 
-      {/* ── SECTION: Game Mode ── */}
-      <div>
-        <div className="mb-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <h3
-            className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-white/35"
-            style={{ fontFamily: 'var(--font-orbitron)' }}
-          >
-            Select Mode
-          </h3>
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        </div>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.35em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>
+              Game Mode
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {modes.map((m, idx) => {
-            const isActive = mode === m.id;
-            return (
-              <motion.button
-                key={m.id}
-                onClick={() => setMode(m.id)}
-                whileHover={{ y: -3, scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: idx * 0.05 }}
-                className={`relative flex flex-col items-center gap-3 rounded-2xl border p-5 cursor-pointer text-center transition-all duration-300 overflow-hidden ${
-                  isActive
-                    ? 'border-current shadow-[0_0_24px_-4px_currentColor,inset_0_0_20px_-8px_currentColor]'
-                    : 'border-white/[0.06] bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.05]'
-                }`}
-                style={isActive ? { color: m.color } : {}}
-              >
-                {/* Active gradient wash */}
-                {isActive && (
-                  <div
-                    className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${m.gradient} opacity-100`}
-                  />
-                )}
-
-                {/* Icon container */}
-                <div
-                  className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-300 ${
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2.5">
+            {modes.map((m, idx) => {
+              const isActive = mode === m.id;
+              return (
+                <motion.button
+                  key={m.id}
+                  id={`mode-btn-${m.id}`}
+                  onClick={() => setMode(m.id)}
+                  whileHover={{ y: -3, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.1 + idx * 0.04 }}
+                  className={`relative flex flex-col items-center gap-2.5 rounded-2xl border p-3.5 cursor-pointer text-center transition-all duration-300 overflow-hidden ${
                     isActive
-                      ? 'border-current/40 bg-current/12'
-                      : 'border-white/10 bg-white/[0.04] text-white/50'
+                      ? 'border-current shadow-[0_0_20px_-4px_currentColor,inset_0_0_16px_-8px_currentColor]'
+                      : 'border-white/[0.06] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'
                   }`}
                   style={isActive ? { color: m.color } : {}}
                 >
                   {isActive && (
-                    <div
-                      className="pointer-events-none absolute inset-0 rounded-xl opacity-60 blur-sm"
-                      style={{ background: m.color, opacity: 0.15 }}
-                    />
+                    <div className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${m.gradient} opacity-100`} />
                   )}
-                  <VibeIcon name={m.icon} className="relative z-10 h-6 w-6" />
-                </div>
-
-                {/* Label */}
-                <div className="relative z-10">
                   <div
-                    className={`text-xs font-black tracking-wide transition-colors duration-300 ${
-                      isActive ? 'text-current' : 'text-white/75'
+                    className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 ${
+                      isActive
+                        ? 'border-current/40 bg-current/12'
+                        : 'border-white/10 bg-white/[0.04] text-white/45'
                     }`}
-                    style={{ fontFamily: 'var(--font-orbitron)', ...(isActive ? { color: m.color } : {}) }}
-                  >
-                    {m.label}
-                  </div>
-                  <div className={`mt-1 text-[10px] leading-tight ${
-                    isActive ? 'text-current/70' : 'text-white/35'
-                  }`}
                     style={isActive ? { color: m.color } : {}}
                   >
-                    {m.desc}
+                    {isActive && (
+                      <div className="pointer-events-none absolute inset-0 rounded-xl opacity-20 blur-sm" style={{ background: m.color }} />
+                    )}
+                    <VibeIcon name={m.icon} className="relative z-10 h-5 w-5" />
                   </div>
-                </div>
-
-                {/* Active indicator dot */}
-                {isActive && (
-                  <motion.div
-                    layoutId="mode-active-dot"
-                    className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full"
-                    style={{ background: m.color, boxShadow: `0 0 6px ${m.color}` }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── SECTION: Story Level Selector ── */}
-      {mode === 'story' && (
-        <div>
-          <div className="mb-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            <h3 className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-white/35" style={{ fontFamily: 'var(--font-orbitron)' }}>
-              Story Levels
-            </h3>
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {STORY_LEVELS.map((lvl) => {
-              const isUnlocked = unlockedLevels.includes(lvl.level);
-              const isActive = storyLevel === lvl.level;
-              return (
-                <motion.button
-                  key={lvl.level}
-                  disabled={!isUnlocked}
-                  onClick={() => { setStoryLevel(lvl.level); setBackground(lvl.theme); }}
-                  whileHover={isUnlocked ? { y: -3 } : {}}
-                  whileTap={isUnlocked ? { scale: 0.97 } : {}}
-                  className={`relative flex h-36 flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 overflow-hidden ${
-                    !isUnlocked
-                      ? 'cursor-not-allowed border-white/5 bg-white/[0.02] opacity-35'
-                      : isActive
-                      ? 'cursor-pointer border-[var(--purple)] bg-[var(--purple)]/8 shadow-[0_0_20px_-4px_var(--purple)]'
-                      : 'cursor-pointer border-white/8 bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white/35 font-mono">Lvl {lvl.level}</span>
-                      {!isUnlocked && <span className="text-xs opacity-60">🔒</span>}
-                      {isUnlocked && isActive && (
-                        <span className="animate-pulse text-[9px] font-black font-mono" style={{ color: 'var(--purple)' }}>● LIVE</span>
-                      )}
+                  <div className="relative z-10">
+                    <div
+                      className={`text-[10px] font-black tracking-wide ${isActive ? 'text-current' : 'text-white/70'}`}
+                      style={{ fontFamily: 'var(--font-orbitron)', ...(isActive ? { color: m.color } : {}) }}
+                    >
+                      {m.label}
                     </div>
-                    <div className="mt-2 text-xs font-black text-white/90" style={{ fontFamily: 'var(--font-orbitron)' }}>
-                      {lvl.name}
+                    <div className={`mt-0.5 text-[9px] leading-tight hidden sm:block ${isActive ? 'text-current/60' : 'text-white/30'}`}
+                      style={isActive ? { color: m.color } : {}}
+                    >
+                      {m.desc}
                     </div>
                   </div>
-                  <div className="text-[9px] leading-relaxed text-white/35">{lvl.desc}</div>
+                  {isActive && (
+                    <motion.div
+                      layoutId="mode-active-dot"
+                      className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full"
+                      style={{ background: m.color, boxShadow: `0 0 6px ${m.color}` }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
                 </motion.button>
               );
             })}
           </div>
-        </div>
-      )}
+        </motion.div>
 
-      {/* ── SECTION: Simulation Atmosphere ── */}
-      {mode !== 'story' && (
-        <div>
-          <div className="mb-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            <h3 className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-white/35" style={{ fontFamily: 'var(--font-orbitron)' }}>
-              Atmosphere
-            </h3>
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-            {bgOptions.map((bg, idx) => (
-              <motion.button
-                key={bg.id}
-                onClick={() => setBackground(bg.id)}
-                whileHover={{ y: -2, scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: idx * 0.04 }}
-                className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-xl border p-3.5 text-center cursor-pointer transition-all duration-300 ${
-                  background === bg.id
-                    ? 'border-[var(--cyan)] shadow-[0_0_16px_-4px_var(--cyan)]'
-                    : 'border-white/[0.06] hover:border-white/15'
-                }`}
-                style={{ background: bg.gradient }}
-              >
-                <div className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-300 ${
-                  background === bg.id
-                    ? 'border-[var(--cyan)]/40 bg-[var(--cyan)]/12 text-[var(--cyan)]'
-                    : 'border-white/10 bg-black/20 text-white/55'
-                }`}>
-                  <VibeIcon name={bg.id} className="h-4.5 w-4.5" />
-                </div>
-                <div>
-                  <div className={`text-[10px] font-black ${
-                    background === bg.id ? 'text-[var(--cyan)]' : 'text-white/75'
-                  }`} style={{ fontFamily: 'var(--font-orbitron)' }}>{bg.label}</div>
-                  <div className="text-[9px] text-white/35 mt-0.5">{bg.desc}</div>
-                </div>
-                {background === bg.id && (
-                  <motion.div
-                    layoutId="bg-active"
-                    className="absolute inset-0 rounded-xl border border-[var(--cyan)]/30 pointer-events-none"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
-              </motion.button>
-            ))}
-          </div>
-        </div>
-      )}
+        {/* ── CARD 2: Atmosphere (7 cols) ── */}
+        {mode !== 'story' && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden col-span-12 md:col-span-7"
+          >
+            <div className="pointer-events-none absolute -bottom-16 right-0 h-32 w-48 rounded-full blur-[60px]" style={{ background: 'var(--cyan)', opacity: 0.04 }} />
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+              <span className="text-[9px] font-extrabold uppercase tracking-[0.35em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>
+                Atmosphere
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            </div>
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              {bgOptions.map((bg, idx) => (
+                <motion.button
+                  key={bg.id}
+                  id={`bg-btn-${bg.id}`}
+                  onClick={() => setBackground(bg.id)}
+                  whileHover={{ y: -2, scale: 1.05 }}
+                  whileTap={{ scale: 0.96 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3, delay: 0.15 + idx * 0.04 }}
+                  className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-xl border p-2.5 text-center cursor-pointer transition-all duration-300 ${
+                    background === bg.id
+                      ? 'border-[var(--cyan)] shadow-[0_0_14px_-4px_var(--cyan)]'
+                      : 'border-white/[0.06] hover:border-white/15'
+                  }`}
+                  style={{ background: bg.gradient }}
+                >
+                  <div className={`text-lg leading-none`}>{bg.icon}</div>
+                  <div className={`text-[9px] font-black leading-tight ${background === bg.id ? 'text-[var(--cyan)]' : 'text-white/65'}`}
+                    style={{ fontFamily: 'var(--font-orbitron)' }}>
+                    {bg.label.split(' ')[0]}
+                  </div>
+                  {background === bg.id && (
+                    <motion.div
+                      layoutId="bg-active"
+                      className="absolute inset-0 rounded-xl border border-[var(--cyan)]/40 pointer-events-none"
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
-      {/* ── SECTION: Audio Controls ── */}
-      <div>
-        <div className="mb-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <h3 className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-white/35" style={{ fontFamily: 'var(--font-orbitron)' }}>
-            Audio
-          </h3>
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Sound FX */}
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] p-5 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--cyan)]/20 bg-[var(--cyan)]/8 text-[var(--cyan)]">
-                <VibeIcon name="keyboard" className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-white/80" style={{ fontFamily: 'var(--font-orbitron)' }}>Keyboard Clicks</div>
-                <div className="text-[10px] text-white/35">Synthesized mechanical feel</div>
+        {/* ── CARD 3: Difficulty / Duration / Language (5 cols) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.16 }}
+          className={`relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden flex flex-col gap-5 col-span-12 ${
+            mode !== 'story' ? 'md:col-span-5' : 'md:col-span-6'
+          }`}
+        >
+          <div className="pointer-events-none absolute -top-16 left-0 h-32 w-32 rounded-full blur-[50px]" style={{ background: 'var(--purple)', opacity: 0.06 }} />
+
+          {/* Difficulty */}
+          {mode !== 'programming' && mode !== 'story' && (
+            <div>
+              <div className="mb-3 text-[9px] font-extrabold uppercase tracking-[0.3em] text-white/28" style={{ fontFamily: 'var(--font-orbitron)' }}>Difficulty</div>
+              <div className="grid grid-cols-4 gap-2">
+                {difficulties.map((d) => (
+                  <button
+                    key={d.id}
+                    id={`diff-btn-${d.id}`}
+                    onClick={() => setDifficulty(d.id)}
+                    className={`relative flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl text-[10px] font-black cursor-pointer transition-all duration-300 border overflow-hidden ${
+                      difficulty === d.id
+                        ? 'border-current/30 bg-current/8'
+                        : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
+                    }`}
+                    style={difficulty === d.id ? { color: d.color } : {}}
+                  >
+                    <span className="text-base leading-none">{d.emoji}</span>
+                    <span style={{ fontFamily: 'var(--font-orbitron)' }}>{d.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
+          )}
+
+          {/* Code Language */}
+          {mode === 'programming' && (
+            <div>
+              <div className="mb-3 text-[9px] font-extrabold uppercase tracking-[0.3em] text-white/28" style={{ fontFamily: 'var(--font-orbitron)' }}>Language</div>
+              <div className="flex flex-wrap gap-2">
+                {codeLanguages.map((lang) => (
+                  <button
+                    key={lang.id}
+                    id={`lang-btn-${lang.id}`}
+                    onClick={() => setCodeLanguage(lang.id)}
+                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
+                      codeLanguage === lang.id
+                        ? 'border-[var(--yellow)]/30 bg-[var(--yellow)]/8 text-[var(--yellow)]'
+                        : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
+                    }`}
+                  >
+                    <span>{lang.icon}</span>
+                    <span style={{ fontFamily: 'var(--font-orbitron)', fontSize: '9px' }}>{lang.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Duration */}
+          {mode === 'classic' && (
+            <div>
+              <div className="mb-3 text-[9px] font-extrabold uppercase tracking-[0.3em] text-white/28" style={{ fontFamily: 'var(--font-orbitron)' }}>Duration</div>
+              <div className="flex gap-2">
+                {durations.map((d) => (
+                  <button
+                    key={d}
+                    id={`dur-btn-${d}`}
+                    onClick={() => setDuration(d)}
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
+                      duration === d
+                        ? 'border-[var(--cyan)]/30 bg-[var(--cyan)]/8 text-[var(--cyan)]'
+                        : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
+                    }`}
+                    style={{ fontFamily: 'var(--font-orbitron)' }}
+                  >
+                    {d}s
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Word Count */}
+          {mode === 'speedrun' && (
+            <div>
+              <div className="mb-3 text-[9px] font-extrabold uppercase tracking-[0.3em] text-white/28" style={{ fontFamily: 'var(--font-orbitron)' }}>Word Count</div>
+              <div className="flex gap-2">
+                {[10, 25, 50, 100].map((count) => (
+                  <button
+                    key={count}
+                    id={`wc-btn-${count}`}
+                    onClick={() => setWordCount(count)}
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
+                      wordCount === count
+                        ? 'border-[var(--orange)]/30 bg-[var(--orange)]/8 text-[var(--orange)]'
+                        : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
+                    }`}
+                    style={{ fontFamily: 'var(--font-orbitron)' }}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Page Count */}
+          {mode === 'page' && (
+            <div>
+              <div className="mb-3 text-[9px] font-extrabold uppercase tracking-[0.3em] text-white/28" style={{ fontFamily: 'var(--font-orbitron)' }}>Pages</div>
+              <div className="flex gap-2">
+                {[{ n: 1, label: '1 Page', sub: '~250 words' }, { n: 2, label: '2 Pages', sub: '~500 words' }, { n: 3, label: '3 Pages', sub: '~750 words' }].map((opt) => (
+                  <button
+                    key={opt.n}
+                    id={`page-btn-${opt.n}`}
+                    onClick={() => setPageCount(opt.n)}
+                    className={`flex-1 flex flex-col items-center px-2 py-2.5 rounded-xl text-[10px] font-black cursor-pointer transition-all duration-300 border ${
+                      pageCount === opt.n
+                        ? 'border-[#818cf8]/30 bg-[#818cf8]/8 text-[#818cf8]'
+                        : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
+                    }`}
+                    style={{ fontFamily: 'var(--font-orbitron)' }}
+                  >
+                    <span>{opt.label}</span>
+                    <span className="text-[8px] font-normal opacity-60 mt-0.5">{opt.sub}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Zen / Survival: just show a spacer with a helpful note */}
+          {(mode === 'zen' || mode === 'survival') && (
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 py-2">
+              <div className="text-3xl">{mode === 'zen' ? '🌿' : '❤️'}</div>
+              <div className="text-[10px] text-white/30 text-center leading-relaxed">
+                {mode === 'zen' ? 'No limits. Just flow.' : 'Every error costs 5 HP.'}
+              </div>
+            </div>
+          )}
+        </motion.div>
+
+        {/* ── CARD 4: Story Level Selector (full width, conditional) ── */}
+        {mode === 'story' && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden col-span-12 md:col-span-6"
+          >
+            <div className="pointer-events-none absolute -top-16 right-0 h-32 w-48 rounded-full blur-[60px]" style={{ background: 'var(--purple)', opacity: 0.07 }} />
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+              <span className="text-[9px] font-extrabold uppercase tracking-[0.35em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>
+                Story Levels
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {STORY_LEVELS.map((lvl) => {
+                const isUnlocked = unlockedLevels.includes(lvl.level);
+                const isActive = storyLevel === lvl.level;
+                return (
+                  <motion.button
+                    key={lvl.level}
+                    id={`story-lvl-${lvl.level}`}
+                    disabled={!isUnlocked}
+                    onClick={() => { setStoryLevel(lvl.level); setBackground(lvl.theme); }}
+                    whileHover={isUnlocked ? { y: -2 } : {}}
+                    whileTap={isUnlocked ? { scale: 0.97 } : {}}
+                    className={`relative flex flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-300 overflow-hidden min-h-[80px] ${
+                      !isUnlocked
+                        ? 'cursor-not-allowed border-white/5 bg-white/[0.02] opacity-35'
+                        : isActive
+                        ? 'cursor-pointer border-[var(--purple)] bg-[var(--purple)]/8 shadow-[0_0_16px_-4px_var(--purple)]'
+                        : 'cursor-pointer border-white/8 bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] font-black uppercase tracking-widest text-white/35 font-mono">Lvl {lvl.level}</span>
+                      {!isUnlocked && <span className="text-xs opacity-60">🔒</span>}
+                      {isUnlocked && isActive && (
+                        <span className="animate-pulse text-[8px] font-black font-mono" style={{ color: 'var(--purple)' }}>● LIVE</span>
+                      )}
+                    </div>
+                    <div className="mt-1 text-[10px] font-black text-white/85" style={{ fontFamily: 'var(--font-orbitron)' }}>
+                      {lvl.name}
+                    </div>
+                    <div className="text-[8px] leading-relaxed text-white/30 mt-1">{`${lvl.targetWpm} WPM · ${lvl.targetAccuracy}% Acc`}</div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── CARD 5: Audio (5 cols) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden col-span-12 md:col-span-5"
+        >
+          <div className="pointer-events-none absolute -bottom-12 left-0 h-24 w-40 rounded-full blur-[50px]" style={{ background: 'var(--green)', opacity: 0.05 }} />
+          <div className="flex items-center gap-2 mb-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.35em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>
+              Audio
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          </div>
+
+          {/* Key clicks */}
+          <div className="mb-4">
+            <div className="flex items-center gap-2 mb-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--cyan)]/20 bg-[var(--cyan)]/8 text-[var(--cyan)] flex-shrink-0">
+                <VibeIcon name="keyboard" className="h-3.5 w-3.5" />
+              </div>
+              <div className="text-[10px] font-bold text-white/70" style={{ fontFamily: 'var(--font-orbitron)' }}>Key Clicks</div>
+            </div>
             <div className="flex gap-2">
-              {[{ val: true, label: 'Mechanical', color: 'var(--cyan)' }, { val: false, label: 'Muted', color: 'var(--red)' }].map((opt) => (
+              {[{ val: true, label: '⌨ Mechanical', color: 'var(--cyan)' }, { val: false, label: '🔇 Muted', color: 'var(--red)' }].map((opt) => (
                 <button
                   key={String(opt.val)}
+                  id={`sound-btn-${opt.val}`}
                   onClick={() => setSoundEnabled(opt.val)}
-                  className={`flex-1 rounded-xl py-2.5 text-[11px] font-black uppercase tracking-wider cursor-pointer transition-all duration-300 border ${
+                  className={`flex-1 rounded-xl py-2 text-[10px] font-black uppercase tracking-wide cursor-pointer transition-all duration-300 border ${
                     soundEnabled === opt.val
                       ? 'border-current/30 bg-current/10'
                       : 'border-white/[0.05] bg-white/[0.02] text-white/30 hover:border-white/10'
@@ -1052,602 +1209,213 @@ function SettingsPanel({
           </div>
 
           {/* Ambient */}
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] p-5 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--green)]/20 bg-[var(--green)]/8 text-[var(--green)]">
-                <VibeIcon name="ambient" className="h-4 w-4" />
+          <div>
+            <div className="flex items-center gap-2 mb-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--green)]/20 bg-[var(--green)]/8 text-[var(--green)] flex-shrink-0">
+                <VibeIcon name="ambient" className="h-3.5 w-3.5" />
               </div>
-              <div>
-                <div className="text-xs font-bold text-white/80" style={{ fontFamily: 'var(--font-orbitron)' }}>Ambient Focus Synth</div>
-                <div className="text-[10px] text-white/35">Background soundscapes</div>
-              </div>
-              {/* Toggle pill */}
+              <div className="text-[10px] font-bold text-white/70" style={{ fontFamily: 'var(--font-orbitron)' }}>Ambient</div>
+              {/* Toggle */}
               <button
+                id="ambient-toggle"
                 onClick={() => setAmbientEnabled(!ambientEnabled)}
-                className={`ml-auto flex-shrink-0 relative h-6 w-11 rounded-full transition-all duration-300 border cursor-pointer ${
+                className={`ml-auto flex-shrink-0 relative h-5 w-9 rounded-full transition-all duration-300 border cursor-pointer ${
                   ambientEnabled ? 'bg-[var(--green)]/20 border-[var(--green)]/30' : 'bg-white/5 border-white/10'
                 }`}
               >
                 <motion.div
-                  animate={{ x: ambientEnabled ? 20 : 2 }}
+                  animate={{ x: ambientEnabled ? 16 : 2 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  className="absolute top-1 h-4 w-4 rounded-full"
+                  className="absolute top-0.5 h-3.5 w-3.5 rounded-full"
                   style={{ background: ambientEnabled ? 'var(--green)' : 'rgba(255,255,255,0.2)' }}
                 />
               </button>
             </div>
-            {ambientEnabled && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="flex flex-wrap gap-2"
-              >
-                {ambientOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setAmbientSound(opt.id)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wide cursor-pointer transition-all duration-200 border ${
-                      ambientSound === opt.id
-                        ? 'border-white/25 bg-white/12 text-white'
-                        : 'border-white/[0.05] bg-white/[0.02] text-white/40 hover:border-white/12'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION: Settings Row (Difficulty / Duration / Language) ── */}
-      <div className="flex flex-wrap items-end gap-6 rounded-2xl border border-white/[0.05] bg-white/[0.018] px-6 py-5">
-        {/* Difficulty */}
-        {mode !== 'programming' && mode !== 'story' && (
-          <div>
-            <div className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.25em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>Difficulty</div>
             <div className="flex gap-2">
-              {difficulties.map((d) => (
+              {ambientOptions.map((opt) => (
                 <button
-                  key={d.id}
-                  onClick={() => setDifficulty(d.id)}
-                  className={`relative px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border overflow-hidden ${
-                    difficulty === d.id
-                      ? 'border-current/30 bg-current/8'
-                      : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
-                  }`}
-                  style={difficulty === d.id ? { color: d.color } : {}}
+                  key={opt.id}
+                  id={`ambient-btn-${opt.id}`}
+                  onClick={() => { setAmbientEnabled(true); setAmbientSound(opt.id); }}
+                  disabled={!ambientEnabled && opt.id !== 'none'}
+                  className={`flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-[9px] font-black uppercase tracking-wide cursor-pointer transition-all duration-300 border ${
+                    ambientEnabled && ambientSound === opt.id
+                      ? 'border-white/25 bg-white/12 text-white'
+                      : 'border-white/[0.05] bg-white/[0.02] text-white/35 hover:border-white/12'
+                  } disabled:opacity-30 disabled:cursor-not-allowed`}
                 >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Code Language */}
-        {mode === 'programming' && (
-          <div>
-            <div className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.25em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>Language</div>
-            <div className="flex flex-wrap gap-2">
-              {codeLanguages.map((lang) => (
-                <button
-                  key={lang.id}
-                  onClick={() => setCodeLanguage(lang.id)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
-                    codeLanguage === lang.id
-                      ? 'border-[var(--yellow)]/30 bg-[var(--yellow)]/8 text-[var(--yellow)]'
-                      : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
-                  }`}
-                >
-                  <VibeIcon name={lang.id === 'js' ? 'javascript' : lang.id} className="h-3.5 w-3.5" />
-                  {lang.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Duration */}
-        {mode === 'classic' && (
-          <div>
-            <div className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.25em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>Duration</div>
-            <div className="flex gap-2">
-              {durations.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => setDuration(d)}
-                  className={`px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
-                    duration === d
-                      ? 'border-[var(--cyan)]/30 bg-[var(--cyan)]/8 text-[var(--cyan)]'
-                      : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
-                  }`}
-                >
-                  {d}s
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Word Count */}
-        {mode === 'speedrun' && (
-          <div>
-            <div className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.25em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>Word Count</div>
-            <div className="flex gap-2">
-              {[10, 25, 50, 100].map((count) => (
-                <button
-                  key={count}
-                  onClick={() => setWordCount(count)}
-                  className={`px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
-                    wordCount === count
-                      ? 'border-[var(--orange)]/30 bg-[var(--orange)]/8 text-[var(--orange)]'
-                      : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
-                  }`}
-                >
-                  {count}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Page Count */}
-        {mode === 'page' && (
-          <div>
-            <div className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.25em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>Pages</div>
-            <div className="flex gap-2">
-              {[{ n: 1, label: '1 Page', sub: '~250 words' }, { n: 2, label: '2 Pages', sub: '~500 words' }, { n: 3, label: '3 Pages', sub: '~750 words' }].map((opt) => (
-                <button
-                  key={opt.n}
-                  onClick={() => setPageCount(opt.n)}
-                  className={`flex flex-col items-start px-4 py-2.5 rounded-xl text-xs font-black cursor-pointer transition-all duration-300 border ${
-                    pageCount === opt.n
-                      ? 'border-[#818cf8]/30 bg-[#818cf8]/8 text-[#818cf8]'
-                      : 'border-white/[0.06] bg-white/[0.02] text-white/40 hover:border-white/12'
-                  }`}
-                >
+                  <span className="text-sm leading-none">{opt.icon}</span>
                   <span>{opt.label}</span>
-                  <span className="text-[9px] font-normal opacity-60 mt-0.5">{opt.sub}</span>
                 </button>
               ))}
             </div>
           </div>
-        )}
-      </div>
+        </motion.div>
 
-      {/* ── Live Config Summary ── */}
-      <div className="grid grid-cols-4 gap-2">
-        {[
-          { label: 'Mode', value: mode === 'programming' ? 'Code' : mode.charAt(0).toUpperCase() + mode.slice(1) },
-          { label: 'Challenge', value: mode === 'classic' ? `${duration}s` : mode === 'speedrun' ? `${wordCount} words` : mode === 'story' ? `Level ${storyLevel}` : mode === 'programming' ? codeLanguage.toUpperCase() : mode === 'page' ? `${pageCount} page${pageCount > 1 ? 's' : ''}` : difficulty },
-          { label: 'World', value: background.charAt(0).toUpperCase() + background.slice(1) },
-          { label: 'Sound', value: soundEnabled ? 'On' : 'Off' },
-        ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-white/[0.06] bg-white/[0.025] px-4 py-3 text-center">
-            <div className="text-[9px] uppercase tracking-widest text-white/25" style={{ fontFamily: 'var(--font-orbitron)' }}>{item.label}</div>
-            <div className="mt-1 text-sm font-black text-white/80" style={{ fontFamily: 'var(--font-orbitron)' }}>{item.value}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* ── START BUTTON ── */}
-      <div className="text-center pt-2">
-        <motion.button
-          onClick={onStart}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          className="group relative inline-flex items-center cursor-pointer"
+        {/* ── CARD 6: Live Config Summary + Start (7 cols) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.25 }}
+          className="relative rounded-3xl border border-white/[0.07] bg-[rgba(6,6,20,0.72)] p-5 backdrop-blur-2xl overflow-hidden flex flex-col gap-4 col-span-12 md:col-span-7"
         >
-          {/* Outer glow */}
-          <div className="absolute -inset-2 rounded-2xl bg-gradient-to-r from-[var(--cyan)] via-[var(--purple)] to-[var(--pink)] blur-xl opacity-35 group-hover:opacity-65 transition-opacity duration-500" />
-          {/* Inner button */}
-          <div
-            className="relative flex items-center gap-4 rounded-2xl bg-gradient-to-r from-[var(--cyan)] via-[#4dd8ff] to-[var(--blue)] px-16 py-4 text-black"
-            style={{ fontFamily: 'var(--font-orbitron)' }}
-          >
-            <span className="text-[15px] font-black tracking-[0.2em]">ENTER SIMULATION</span>
-            <svg
-              className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-2"
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
+          {/* Glow accent */}
+          <div className="pointer-events-none absolute inset-0 rounded-3xl" style={{ background: `radial-gradient(ellipse 80% 50% at 50% 0%, ${activeMode.color}08, transparent 70%)` }} />
+
+          {/* Header */}
+          <div className="flex items-center gap-2">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.35em] text-white/30" style={{ fontFamily: 'var(--font-orbitron)' }}>
+              Your Setup
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           </div>
-        </motion.button>
+
+          {/* Config pills */}
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: 'Mode', value: mode === 'programming' ? 'Code' : mode.charAt(0).toUpperCase() + mode.slice(1), color: activeMode.color },
+              { label: 'Challenge', value: challengeValue, color: 'var(--purple)' },
+              { label: 'World', value: activeBg.icon + ' ' + activeBg.label.split(' ')[0], color: 'var(--cyan)' },
+              { label: 'Sound', value: soundEnabled ? '⌨ On' : '🔇 Off', color: 'var(--green)' },
+            ].map((item) => (
+              <div key={item.label} className="rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3 py-3">
+                <div className="text-[8px] uppercase tracking-widest text-white/25 mb-1" style={{ fontFamily: 'var(--font-orbitron)' }}>{item.label}</div>
+                <div className="text-sm font-black truncate" style={{ color: item.color, fontFamily: 'var(--font-orbitron)', textShadow: `0 0 8px ${item.color}30` }}>
+                  {item.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Start Button */}
+          <div className="mt-auto">
+            <motion.button
+              id="enter-simulation-btn"
+              onClick={onStart}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="group relative w-full inline-flex items-center justify-center cursor-pointer"
+            >
+              {/* Outer glow */}
+              <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-[var(--cyan)] via-[var(--purple)] to-[var(--pink)] blur-lg opacity-30 group-hover:opacity-60 transition-opacity duration-500" />
+              {/* Button */}
+              <div
+                className="relative w-full flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[var(--cyan)] via-[#4dd8ff] to-[var(--blue)] px-8 py-4 text-black"
+                style={{ fontFamily: 'var(--font-orbitron)' }}
+              >
+                <span className="text-[13px] font-black tracking-[0.18em]">ENTER SIMULATION</span>
+                <svg
+                  className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5"
+                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </div>
+            </motion.button>
+            <p className="text-center text-[9px] text-white/20 mt-2.5 tracking-widest font-mono">
+              Press · Start typing to begin
+            </p>
+          </div>
+        </motion.div>
       </div>
     </motion.div>
   );
 }
-
 // ===== Background Scenes =====
 
-function SpaceBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const stars: Array<{ x: number; y: number; size: number; speed: number; opacity: number }> = [];
-    for (let i = 0; i < 200; i++) {
-      stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: Math.random() * 2 + 0.5,
-        speed: Math.random() * 0.5 + 0.1,
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-
-    let animId: number;
-    const animate = () => {
-      ctx.fillStyle = 'rgba(5, 5, 16, 0.15)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      stars.forEach((star) => {
-        star.y += star.speed;
-        if (star.y > canvas.height) {
-          star.y = 0;
-          star.x = Math.random() * canvas.width;
-        }
-
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
-        ctx.fill();
-      });
-
-      animId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="fixed inset-0 z-0" aria-hidden="true" />;
-}
-
-function RainBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const drops: Array<{ x: number; y: number; length: number; speed: number; opacity: number }> = [];
-    for (let i = 0; i < 150; i++) {
-      drops.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        length: Math.random() * 20 + 10,
-        speed: Math.random() * 8 + 4,
-        opacity: Math.random() * 0.3 + 0.1,
-      });
-    }
-
-    let animId: number;
-    const animate = () => {
-      ctx.fillStyle = 'rgba(5, 5, 16, 0.2)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      drops.forEach((drop) => {
-        ctx.beginPath();
-        ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x + 0.5, drop.y + drop.length);
-        ctx.strokeStyle = `rgba(100, 150, 255, ${drop.opacity})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        drop.y += drop.speed;
-        if (drop.y > canvas.height) {
-          drop.y = -drop.length;
-          drop.x = Math.random() * canvas.width;
-        }
-      });
-
-      animId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="fixed inset-0 z-0" aria-hidden="true" />;
-}
-
-function NeonBackground() {
-  return (
-    <div className="fixed inset-0 z-0 overflow-hidden" style={{ perspective: '500px' }} aria-hidden="true">
-      {/* Neon grid floor */}
-      <div
-        className="absolute w-[200%] h-[200%] left-[-50%]"
-        style={{
-          top: '40%',
-          transform: 'rotateX(60deg)',
-          backgroundImage: `
-            linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
-          animation: 'neonGridMove 2s linear infinite',
-        }}
-      />
-      {/* Horizon glow */}
-      <div
-        className="absolute left-0 right-0 h-40"
-        style={{
-          top: '35%',
-          background: 'linear-gradient(to top, transparent, rgba(0, 240, 255, 0.05), transparent)',
-        }}
-      />
-      <style jsx>{`
-        @keyframes neonGridMove {
-          0% { background-position: 0 0; }
-          100% { background-position: 0 60px; }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-function CyberCityBackground() {
-  return (
-    <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Dark gradient base */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#050510] via-[#0a0a2e] to-[#050510]" />
-      {/* Buildings silhouette */}
-      <div className="absolute bottom-0 left-0 right-0 h-[40%]">
-        {Array.from({ length: 20 }).map((_, i) => {
-          const leftOffset = (Math.sin(i * 12.3) + 1); // 0 to 2
-          const widthVal = 2 + (Math.sin(i * 45.6) + 1) * 1.5; // 2 to 5
-          const heightVal = 20 + (Math.sin(i * 78.9) + 1) * 30; // 20 to 80
-          const windowCount = Math.floor(2 + (Math.sin(i * 32.1) + 1) * 4); // 2 to 10
-          return (
-            <div
-              key={i}
-              className="absolute bottom-0"
-              style={{
-                left: `${i * 5 + leftOffset}%`,
-                width: `${widthVal}%`,
-                height: `${heightVal}%`,
-                background: `linear-gradient(to top, rgba(10,10,30,0.9), rgba(20,20,50,0.5))`,
-                borderTop: '1px solid rgba(0, 240, 255, 0.1)',
-                boxShadow: i % 3 === 0 ? '0 0 20px rgba(0, 240, 255, 0.05)' : 'none',
-              }}
-            >
-              {/* Windows */}
-              {Array.from({ length: windowCount }).map((_, j) => {
-                const isCyan = Math.sin(i * 10 + j) > 0;
-                const opacityVal = 0.2 + (Math.sin(i * 20 + j) + 1) * 0.4;
-                return (
-                  <div
-                    key={j}
-                    className="mx-auto my-1"
-                    style={{
-                      width: '40%',
-                      height: '3px',
-                      background: isCyan ? 'rgba(0, 240, 255, 0.3)' : 'rgba(255, 136, 0, 0.2)',
-                      opacity: opacityVal,
-                    }}
-                  />
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-      {/* Atmospheric glow */}
-      <div
-        className="absolute left-1/2 -translate-x-1/2 bottom-[30%] w-[600px] h-[200px] rounded-full opacity-10 blur-[80px]"
-        style={{ background: 'linear-gradient(135deg, #00f0ff, #a855f7)' }}
-      />
-    </div>
-  );
-}
-
-function OceanBackground() {
-  return (
-    <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#050520] via-[#0a1a3a] to-[#051530]" />
-      {/* Waves */}
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="absolute left-[-50%] w-[200%] opacity-10"
-          style={{
-            bottom: `${15 + i * 8}%`,
-            height: '200px',
-            background: `radial-gradient(ellipse at center, rgba(0, 150, 255, 0.3) 0%, transparent 70%)`,
-            animation: `wave ${6 + i * 2}s ease-in-out infinite`,
-            animationDelay: `${i * 1.5}s`,
-          }}
-        />
-      ))}
-      <style jsx>{`
-        @keyframes wave {
-          0%, 100% { transform: translateX(-5%) translateY(0); }
-          50% { transform: translateX(5%) translateY(-10px); }
-        }
-      `}</style>
-      {/* Light rays */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] h-[60%] opacity-5"
-        style={{
-          background: 'linear-gradient(to bottom, rgba(0, 200, 255, 0.5), transparent)',
-          clipPath: 'polygon(40% 0%, 60% 0%, 80% 100%, 20% 100%)',
-        }}
-      />
-    </div>
-  );
-}
-
-function ForestBackground() {
-  return (
-    <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#050510] via-[#0a1a0a] to-[#050510]" />
-      {/* Fireflies */}
-      {Array.from({ length: 20 }).map((_, i) => {
-        const leftVal = ((Math.sin(i * 14.2) + 1) / 2) * 100;
-        const topVal = 30 + ((Math.sin(i * 32.7) + 1) / 2) * 60;
-        const xOffset = Math.sin(i * 24.1) * 20;
-        const yOffset = -20 + ((Math.sin(i * 57.3) + 1) / 2) * 40;
-        const durationVal = 3 + (Math.sin(i * 88.5) + 1) * 2;
-        const delayVal = (Math.sin(i * 123.4) + 1) * 2.5;
-        return (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 rounded-full bg-[var(--green)]"
-            style={{
-              left: `${leftVal}%`,
-              top: `${topVal}%`,
-              boxShadow: '0 0 6px var(--green), 0 0 12px var(--green-dim)',
-            }}
-            animate={{
-              opacity: [0, 1, 0],
-              x: [0, xOffset, 0],
-              y: [0, yOffset, 0],
-            }}
-            transition={{
-              duration: durationVal,
-              repeat: Infinity,
-              delay: delayVal,
-            }}
-          />
-        );
-      })}
-      {/* Tree silhouettes */}
-      <div className="absolute bottom-0 left-0 right-0 h-[50%] opacity-20">
-        {Array.from({ length: 15 }).map((_, i) => {
-          const leftVal = i * 7 + ((Math.sin(i * 19.3) + 1) / 2) * 3;
-          const borderLeftVal = 15 + ((Math.sin(i * 41.5) + 1) / 2) * 20;
-          const borderRightVal = 15 + ((Math.sin(i * 63.2) + 1) / 2) * 20;
-          const borderBottomVal = 60 + ((Math.sin(i * 85.9) + 1) / 2) * 80;
-          return (
-            <div
-              key={i}
-              className="absolute bottom-0"
-              style={{
-                left: `${leftVal}%`,
-                width: '0',
-                height: '0',
-                borderLeft: `${borderLeftVal}px solid transparent`,
-                borderRight: `${borderRightVal}px solid transparent`,
-                borderBottom: `${borderBottomVal}px solid rgba(0, 60, 0, 0.5)`,
-              }}
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function GalaxyBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const stars: Array<{ angle: number; radius: number; size: number; speed: number; color: string }> = [];
-
-    for (let i = 0; i < 300; i++) {
-      const colors = ['#ffffff', '#00f0ff', '#a855f7', '#ec4899', '#ffd700'];
-      stars.push({
-        angle: Math.random() * Math.PI * 2,
-        radius: 30 + Math.random() * Math.min(cx, cy) * 0.8,
-        size: Math.random() * 1.5 + 0.3,
-        speed: 0.0005 + Math.random() * 0.002,
-        color: colors[Math.floor(Math.random() * colors.length)],
-      });
-    }
-
-    let animId: number;
-    const animate = () => {
-      ctx.fillStyle = 'rgba(5, 5, 16, 0.05)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      stars.forEach((star) => {
-        star.angle += star.speed;
-        const x = cx + Math.cos(star.angle) * star.radius;
-        const y = cy + Math.sin(star.angle) * star.radius * 0.4;
-
-        ctx.beginPath();
-        ctx.arc(x, y, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = star.color;
-        ctx.globalAlpha = 0.6;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      });
-
-      animId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="fixed inset-0 z-0" aria-hidden="true" />;
-}
-
 const BACKGROUNDS: Record<string, React.ComponentType> = {
-  space: SpaceBackground,
-  cyber: CyberCityBackground,
-  rain: RainBackground,
-  ocean: OceanBackground,
-  neon: NeonBackground,
-  forest: ForestBackground,
-  galaxy: GalaxyBackground,
+  space: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#fc42ff"
+        colorTwo="#42fcff"
+        ringCount={6}
+        speed={1}
+        followMouse={true}
+        mouseInfluence={0.15}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  cyber: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#00f0ff"
+        colorTwo="#ec4899"
+        ringCount={7}
+        speed={1.2}
+        followMouse={true}
+        mouseInfluence={0.25}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  rain: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#0055ff"
+        colorTwo="#00ff88"
+        ringCount={5}
+        speed={0.8}
+        followMouse={true}
+        mouseInfluence={0.1}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  ocean: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#00aaff"
+        colorTwo="#00ffff"
+        ringCount={6}
+        speed={0.9}
+        followMouse={true}
+        mouseInfluence={0.2}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  neon: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#ff00ff"
+        colorTwo="#ffff00"
+        ringCount={8}
+        speed={1.1}
+        followMouse={true}
+        mouseInfluence={0.3}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  forest: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#00ff88"
+        colorTwo="#a855f7"
+        ringCount={5}
+        speed={0.75}
+        followMouse={true}
+        mouseInfluence={0.12}
+        clickBurst={true}
+      />
+    </div>
+  ),
+  galaxy: () => (
+    <div className="fixed inset-0 z-0">
+      <MagicRings
+        color="#a855f7"
+        colorTwo="#ec4899"
+        ringCount={6}
+        speed={1.0}
+        followMouse={true}
+        mouseInfluence={0.18}
+        clickBurst={true}
+      />
+    </div>
+  ),
 };
 
 // ===== Sparkline WPM Graph =====
@@ -1960,6 +1728,28 @@ export default function TypingTestPage() {
   const [wordCount, setWordCount] = useState<number>(25);
   const [pageCount, setPageCount] = useState<number>(1);
 
+  // Strand colors mapping based on active Atmosphere background
+  const strandColors = useMemo(() => {
+    switch (background) {
+      case 'space':
+        return ['#00f0ff', '#a855f7', '#00ff88'];
+      case 'cyber':
+        return ['#00f0ff', '#ec4899', '#a855f7'];
+      case 'rain':
+        return ['#3b82f6', '#00f0ff', '#1d4ed8'];
+      case 'ocean':
+        return ['#0088ff', '#00f0ff', '#0044aa'];
+      case 'neon':
+        return ['#ec4899', '#ff8800', '#ffd700'];
+      case 'forest':
+        return ['#00ff88', '#00bb55', '#00f0ff'];
+      case 'galaxy':
+        return ['#a855f7', '#ec4899', '#00f0ff'];
+      default:
+        return ['#00f0ff', '#a855f7', '#ec4899'];
+    }
+  }, [background]);
+
   // Load Story levels
   useEffect(() => {
     try {
@@ -2153,7 +1943,7 @@ export default function TypingTestPage() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [phase, handleRestart, engine]);
 
-  const BackgroundComponent = BACKGROUNDS[background] || SpaceBackground;
+  const BackgroundComponent = BACKGROUNDS[background] || BACKGROUNDS.space;
 
   // Time remaining for display
   const [timeRemaining, setTimeRemaining] = useState(duration);
@@ -2197,8 +1987,25 @@ export default function TypingTestPage() {
   }, [phase, engine.state.isActive]);
 
   return (
-    <main className="relative min-h-screen">
+    <main className="relative min-h-screen overflow-hidden">
       <BackgroundComponent />
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-30 select-none">
+        <Strands
+          colors={strandColors}
+          count={3}
+          speed={0.3}
+          amplitude={0.8}
+          waviness={1.1}
+          thickness={0.5}
+          glow={2.5}
+          taper={2.5}
+          spread={1.3}
+          intensity={0.6}
+          saturation={1.4}
+          opacity={0.8}
+          scale={1.3}
+        />
+      </div>
       <KeyPressParticles particles={particles} />
 
       {/* Top bar */}
@@ -2242,7 +2049,9 @@ export default function TypingTestPage() {
                   Test Setup
                 </div>
                 <h1 className="text-3xl md:text-5xl font-black mb-3 drop-shadow-[0_8px_22px_rgba(0,0,0,0.55)]" style={{ fontFamily: 'var(--font-orbitron)' }}>
-                  <span className="gradient-text">Configure</span> Your Test
+                  <GlitchText speed={1.2} enableShadows={true} enableOnHover={false} className="text-glow-cyan uppercase">
+                    cofigure your test
+                  </GlitchText>
                 </h1>
                 <p className="text-white/45 text-sm">Choose your rules, atmosphere, and focus sound before launch.</p>
               </div>
@@ -2282,23 +2091,42 @@ export default function TypingTestPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="text-center"
+              className="text-center relative w-full max-w-md mx-auto aspect-square flex flex-col items-center justify-center overflow-hidden rounded-full border border-white/5 bg-[rgba(6,6,20,0.45)] backdrop-blur-md shadow-[0_0_50px_rgba(0,240,255,0.08)]"
             >
-              <motion.div
-                key={countdown}
-                initial={{ scale: 0.5, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.5, opacity: 0 }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                className="text-8xl md:text-9xl font-black text-glow-cyan"
-                style={{
-                  color: 'var(--cyan)',
-                  fontFamily: 'var(--font-orbitron)',
-                }}
-              >
-                {countdown > 0 ? countdown : 'GO'}
-              </motion.div>
-              <div className="text-white/30 text-sm mt-4">Get ready...</div>
+              <div className="absolute inset-0 z-0 pointer-events-none opacity-40 select-none">
+                <LightPillar
+                  topColor={strandColors[0]}
+                  bottomColor={strandColors[1] || '#FF9FFC'}
+                  intensity={1.2}
+                  rotationSpeed={0.4}
+                  glowAmount={0.008}
+                  pillarWidth={3.5}
+                  pillarHeight={0.3}
+                  noiseIntensity={0.2}
+                  pillarRotation={0}
+                  interactive={false}
+                  mixBlendMode="screen"
+                />
+              </div>
+              <div className="relative z-10 flex flex-col items-center justify-center">
+                <motion.div
+                  key={countdown}
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 1.5, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className="text-8xl md:text-9xl font-black text-glow-cyan"
+                  style={{
+                    color: 'var(--cyan)',
+                    fontFamily: 'var(--font-orbitron)',
+                  }}
+                >
+                  {countdown > 0 ? countdown : 'GO'}
+                </motion.div>
+                <div className="text-white/40 text-xs mt-4 uppercase tracking-[0.25em] font-mono">
+                  Loading Simulation
+                </div>
+              </div>
             </motion.div>
           )}
 
