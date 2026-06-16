@@ -145,18 +145,10 @@ export function useTypingEngine({
     }
   }, [duration, mode, finishGame]);
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
+  const handleKey = useCallback(
+    (key: string) => {
       const s = stateRef.current;
       if (s.isFinished) return;
-
-      // Ignore modifier keys, function keys, etc.
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'CapsLock') return;
-      if (e.key.startsWith('F') && e.key.length > 1) return;
-      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
-
-      e.preventDefault();
 
       setState((prev) => {
         if (prev.isFinished) return prev;
@@ -171,7 +163,7 @@ export function useTypingEngine({
           startTimers();
         }
 
-        if (e.key === 'Backspace') {
+        if (key === 'Backspace') {
           if (prev.currentCharIndex > 0) {
             const newCharStatuses = prev.charStatuses.map((w) => [...w]);
             newCharStatuses[prev.currentWordIndex][prev.currentCharIndex - 1] = 'pending';
@@ -185,7 +177,7 @@ export function useTypingEngine({
           return newState;
         }
 
-        if (e.key === ' ') {
+        if (key === ' ') {
           // Move to next word
           if (prev.currentCharIndex > 0) {
             const typed = prev.input;
@@ -252,7 +244,7 @@ export function useTypingEngine({
         // Regular character
         if (prev.currentCharIndex < currentWord.length) {
           const expectedChar = currentWord[prev.currentCharIndex];
-          const isCorrect = e.key === expectedChar;
+          const isCorrect = key === expectedChar;
           const newCharStatuses = prev.charStatuses.map((w) => [...w]);
           newCharStatuses[prev.currentWordIndex][prev.currentCharIndex] = isCorrect ? 'correct' : 'incorrect';
 
@@ -262,7 +254,7 @@ export function useTypingEngine({
                 ...prev.errors,
                 {
                   expected: expectedChar,
-                  actual: e.key,
+                  actual: key,
                   wordIndex: prev.currentWordIndex,
                   charIndex: prev.currentCharIndex,
                   timestamp: Date.now(),
@@ -277,7 +269,7 @@ export function useTypingEngine({
           return {
             ...newState,
             currentCharIndex: prev.currentCharIndex + 1,
-            input: prev.input + e.key,
+            input: prev.input + key,
             charStatuses: newCharStatuses,
             correctChars: isCorrect ? prev.correctChars + 1 : prev.correctChars,
             incorrectChars: isCorrect ? prev.incorrectChars : prev.incorrectChars + 1,
@@ -290,6 +282,28 @@ export function useTypingEngine({
       });
     },
     [startTimers, onComplete, onError, onKeyPress]
+  );
+
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      // Ignore keydowns targeting text fields so we don't interfere with virtual keyboards
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+
+      const s = stateRef.current;
+      if (s.isFinished) return;
+
+      // Ignore modifier keys, function keys, etc.
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'CapsLock') return;
+      if (e.key.startsWith('F') && e.key.length > 1) return;
+      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+
+      e.preventDefault();
+      handleKey(e.key);
+    },
+    [handleKey]
   );
 
   // Attach keyboard listener
@@ -333,5 +347,6 @@ export function useTypingEngine({
     finishGame,
     getTimeRemaining,
     getProgress,
+    handleKey,
   };
 }

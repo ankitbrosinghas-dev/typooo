@@ -1853,6 +1853,53 @@ export default function TypingTestPage() {
     onKeyPress: handleKeyPressEffect,
   });
 
+  // Mobile support states and refs
+  const hiddenInputRef = useRef<HTMLInputElement>(null);
+  const [mobileInputValue, setMobileInputValue] = useState(' ');
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile / touch device
+  useEffect(() => {
+    const checkMobile = () => {
+      const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      const isSmall = window.innerWidth < 1024;
+      setIsMobile(isTouch || isSmall);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Autofocus input when phase changes to playing
+  useEffect(() => {
+    if (phase === 'playing') {
+      const timer = setTimeout(() => {
+        hiddenInputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [phase]);
+
+  const focusHiddenInput = useCallback(() => {
+    if (phase === 'playing') {
+      hiddenInputRef.current?.focus();
+    }
+  }, [phase]);
+
+  const handleMobileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (val.length === 0) {
+      engine.handleKey('Backspace');
+    } else if (val.length > 1) {
+      const typed = val.slice(1);
+      for (let i = 0; i < typed.length; i++) {
+        engine.handleKey(typed[i]);
+      }
+    }
+    setMobileInputValue(' ');
+  }, [engine]);
+
   const handleNextLevel = useCallback(() => {
     setStoryLevel((prev) => {
       const next = prev + 1;
@@ -2140,7 +2187,46 @@ export default function TypingTestPage() {
               className="w-full max-w-4xl"
             >
               {/* Consolidated Glass Console Card */}
-              <div className="glass-strong p-6 sm:p-8 rounded-2xl relative overflow-hidden border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
+              <div 
+                onClick={focusHiddenInput}
+                className="glass-strong p-6 sm:p-8 rounded-2xl relative overflow-hidden border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.5)] cursor-text"
+              >
+                {/* Hidden input to receive touch/mobile typing */}
+                <input
+                  ref={hiddenInputRef}
+                  type="text"
+                  value={mobileInputValue}
+                  onChange={handleMobileInputChange}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
+                  className="absolute opacity-0 pointer-events-none w-0 h-0 border-0 p-0 m-0"
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck="false"
+                  aria-hidden="true"
+                />
+
+                {/* Mobile tap-to-focus overlay */}
+                {isMobile && !isInputFocused && (
+                  <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/75 backdrop-blur-md cursor-pointer rounded-2xl animate-fadeIn transition-all duration-300">
+                    <div className="flex flex-col items-center gap-4 text-center p-6 max-w-sm mx-auto">
+                      <motion.div
+                        animate={{ scale: [1, 1.05, 1], opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        className="w-16 h-16 rounded-full bg-[var(--cyan)]/10 border border-[var(--cyan)]/30 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(0,240,255,0.15)]"
+                      >
+                        ⌨️
+                      </motion.div>
+                      <h3 className="text-white font-bold tracking-[0.15em] font-mono text-sm uppercase" style={{ fontFamily: 'var(--font-orbitron)' }}>
+                        TAP TO ACTIVATE KEYBOARD
+                      </h3>
+                      <p className="text-white/50 text-xs font-sans max-w-[250px] leading-relaxed">
+                        Tap anywhere inside the arena to open your keyboard and begin typing.
+                      </p>
+                    </div>
+                  </div>
+                )}
                 {/* Corner Accents */}
                 <div className="absolute top-4 left-4 w-4 h-4 border-l-2 border-t-2 border-[var(--cyan)] opacity-30 animate-pulse-glow" />
                 <div className="absolute top-4 right-4 w-4 h-4 border-r-2 border-t-2 border-[var(--cyan)] opacity-30 animate-pulse-glow" />
