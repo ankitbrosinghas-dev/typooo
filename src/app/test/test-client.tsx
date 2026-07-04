@@ -2059,9 +2059,7 @@ export default function TypingTestPage() {
       <nav className="fixed top-0 left-0 right-0 z-40 glass-strong" aria-label="Typing test navigation">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--cyan)] to-[var(--purple)] flex items-center justify-center">
-              <span className="text-black font-bold text-[10px]" style={{ fontFamily: 'var(--font-orbitron)' }}>T</span>
-            </div>
+            <img src="/icon-192.png" alt="Typooo logo" className="w-7 h-7 rounded-lg object-cover" />
             <span className="text-sm font-bold tracking-wider hidden sm:inline" style={{ fontFamily: 'var(--font-orbitron)' }}>
               TYPOOO
             </span>

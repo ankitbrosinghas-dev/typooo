@@ -375,9 +375,7 @@ function Navbar() {
   return (
     <nav className="relative z-50 w-full max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
       <Link href="/" className="flex items-center gap-2 group">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--cyan)] to-[var(--purple)] flex items-center justify-center transition-transform group-hover:scale-110 duration-300">
-          <span className="text-black font-extrabold text-sm" style={{ fontFamily: 'var(--font-orbitron)' }}>T</span>
-        </div>
+        <img src="/icon-192.png" alt="Typooo logo" className="w-9 h-9 rounded-xl object-cover transition-transform group-hover:scale-110 duration-300" />
         <span className="text-lg font-bold tracking-[0.2em]" style={{ fontFamily: 'var(--font-orbitron)' }}>
           TYPOOO
         </span>
@@ -421,9 +419,7 @@ function Footer() {
     <footer className="relative z-10 w-full py-8 border-t border-white/[0.03] bg-black/[0.1] backdrop-blur-xs">
       <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 opacity-50">
-          <div className="w-5 h-5 rounded bg-white/10 flex items-center justify-center">
-            <span className="text-white font-extrabold text-[9px]" style={{ fontFamily: 'var(--font-orbitron)' }}>T</span>
-          </div>
+          <img src="/icon-192.png" alt="Typooo logo" className="w-5 h-5 rounded object-cover" />
           <span className="font-bold tracking-wider" style={{ fontFamily: 'var(--font-orbitron)' }}>TYPOOO</span>
         </div>
         

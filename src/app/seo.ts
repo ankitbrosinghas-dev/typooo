@@ -4,9 +4,9 @@ export const SITE_URL = "https://typooo-seven.vercel.app";
 export const SITE_NAME = "Typooo";
 export const DEFAULT_OG_IMAGE = "/scroll-bg-poster.jpg";
 
-export const HOME_TITLE = "Typooo - Free Online Typing Test | Improve WPM & Accuracy";
+export const HOME_TITLE = "Typooo - Free Online Typing Test";
 export const HOME_DESCRIPTION =
-  "Practice typing speed with a beautiful and immersive typing test. Improve WPM, accuracy, and keyboard skills for free.";
+  "Free Online Typing Test to improve WPM, accuracy, and keyboard skills. Practice typing speed with a beautiful and immersive interface.";
 
 export const TEST_TITLE = "Typing Speed Test - Measure WPM, Accuracy, and Focus | Typooo";
 export const TEST_DESCRIPTION =
